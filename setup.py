@@ -11,27 +11,32 @@ CURRENT_DIR = Path(__file__).parent
 
 
 class ProtobufBuilder(_build):
+    PROTO_FILES = [
+        "googleplay.proto",
+    ]
+
     def run(self):
         # check if protobuf is installed
         exec_path = shutil.which(PROTOC_EXEC)
         if exec_path is None:
             raise Exception("You should install protobuf compiler")
 
-        print("Building protobuf file")
-        subprocess.run(
-            [
-                exec_path,
-                "--proto_path=" + str(CURRENT_DIR),
-                "--python_out=" + str(CURRENT_DIR / "playstoreapi"),
-                str(CURRENT_DIR / "googleplay.proto"),
-            ]
-        )
+        for proto_file in self.PROTO_FILES:
+            print("Building protobuf file " + proto_file)
+            subprocess.run(
+                [
+                    exec_path,
+                    "--proto_path=" + str(CURRENT_DIR),
+                    "--python_out=" + str(CURRENT_DIR / "playstoreapi"),
+                    str(CURRENT_DIR / proto_file),
+                ]
+            )
         super().run()
 
 
 setup(
     name="playstoreapi",
-    version="0.5.8",
+    version="0.6.0",
     description="Unofficial python api for google play",
     long_description=(CURRENT_DIR / "README.md").read_text(),
     long_description_content_type="text/markdown",
@@ -45,6 +50,7 @@ setup(
             "config.pydevice.properties",
             "googleplay_pb2.py",
             "googleplay.py",
+            "items.py",
             "utils.py",
         ]
     },

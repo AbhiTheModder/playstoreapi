@@ -16,7 +16,7 @@ from urllib3.poolmanager import PoolManager
 
 from urllib.parse import urlparse
 
-from . import config, googleplay_pb2, utils
+from . import config, googleplay_pb2, items, utils
 
 CONFIG_PATHS = ["~/.config/playstoreapi", "./.playstoreapi"]
 
@@ -31,16 +31,14 @@ URL_CHECKIN = URL_BASE + "checkin"
 URL_AUTH = URL_BASE + "auth"
 
 URL_BROWSE = URL_FDFE + "browse"
-URL_BULK = URL_FDFE + "bulkDetails"
-URL_BULK_PREFETCH = URL_FDFE + "bulkPrefetch"
 URL_CATEGORIES = URL_FDFE + "categoriesList"
 URL_CATEGORIES_2 = URL_FDFE + "allCategoriesList"
 URL_DELIVERY = URL_FDFE + "delivery"
-URL_DETAILS = URL_FDFE + "details"
 URL_DETAILS_STREAM = URL_FDFE + "getDetailsStream"  # similiar apps
 URL_DETAILS_ACQUIRE_STREAM = URL_FDFE + "getPostAcquireDetailsStream"
 URL_DETAILS_DEVELOPER = URL_FDFE + "browseDeveloperPage"
 URL_HOME = URL_FDFE + "homeV2"
+URL_GET_ITEMS = URL_FDFE + "getItems"
 URL_LIBRARY = URL_FDFE + "library"
 URL_LIST = URL_FDFE + "list"
 URL_LOG = URL_FDFE + "log"
@@ -651,10 +649,16 @@ class GooglePlayAPI(object):
         Get app details from a package name.
 
         packageName is the app unique ID (usually starting with 'com.').
+
+        Served by /fdfe/getItems with a signed X-PS-RH header; the
+        response carries the same dict shape search() returns.
         """
-        path = URL_DETAILS + "?doc={}".format(requests.utils.quote(packageName))
-        data = self.executeRequestApi2(path)
-        return utils.parseProtobufObj(data.payload.detailsResponse.item)
+        if self.authSubToken is None:
+            raise LoginError("You need to login before executing any request")
+        documents = items.get_item_documents(self, [packageName])
+        if packageName not in documents:
+            raise RequestError("Item not found: {}".format(packageName))
+        return utils.parseProtobufObj(documents[packageName])
 
     def streamDetails(self, packageName=None, nextPageUrl=None):
         """
@@ -680,9 +684,9 @@ class GooglePlayAPI(object):
         """
         Get several apps details from a list of package names.
 
-        This is much more efficient than calling N times details() since it
-        requires only one request. If an item is not found it returns an empty object
-        instead of throwing a RequestError('Item not found') like the details() function
+        One /fdfe/getItems round trip serves any number of packages. If
+        an item is not found it returns an empty object instead of
+        throwing a RequestError('Item not found') like the details() function
 
         Args:
             packageNames (list): a list of app IDs (usually starting with 'com.').
@@ -691,21 +695,14 @@ class GooglePlayAPI(object):
             a list of dictionaries containing item data, or None
             if the app doesn't exist
         """
-
-        params = {"au": "1"}
-        req = googleplay_pb2.BulkDetailsRequest()
-        req.DocId.extend(packageNames)
-        data = req.SerializeToString()
-        message = self.executeRequestApi2(
-            URL_BULK,
-            post_data=data.decode("utf-8"),
-            content_type=CONTENT_TYPE_PROTO,
-            params=params,
-        )
-        response = message.payload.bulkDetailsResponse
+        if self.authSubToken is None:
+            raise LoginError("You need to login before executing any request")
+        documents = items.get_item_documents(self, packageNames)
         return [
-            None if not utils.hasItem(entry) else utils.parseProtobufObj(entry.item)
-            for entry in response.entry
+            None
+            if package_name not in documents
+            else utils.parseProtobufObj(documents[package_name])
+            for package_name in packageNames
         ]
 
     def topChart(

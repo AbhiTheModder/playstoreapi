@@ -89,16 +89,3 @@ def hasDoc(obj):
 
     return existance
 
-
-def hasItem(obj):
-    # doc an be a single object or a
-    # RepeatedComposite object
-    try:
-        existance = obj.HasField("item")
-    except ValueError:
-        try:
-            existance = len(obj.item) > 0
-        except TypeError:
-            existance = False
-
-    return existance

@@ -754,32 +754,6 @@ message DeliveryResponse {
   optional AndroidAppDeliveryData appDeliveryData = 2;
 }
 
-message BulkDetailsEntry { optional Item item = 1; }
-
-message BulkDetailsRequest {
-  repeated string DocId = 1;
-  optional bool includeChildDocs = 2 [ default = true ];
-  optional bool includeDetails = 3;
-  optional string sourcePackageName = 4;
-  repeated int32 installedVersionCode = 7;
-}
-
-message BulkDetailsResponse { repeated BulkDetailsEntry entry = 1; }
-
-message DetailsResponse {
-  optional string analyticsCookie = 2;
-  optional Review userReview = 3;
-  optional Item item = 4;
-  optional string footerHtml = 5;
-  optional bytes serverLogsCookie = 6;
-  repeated DiscoveryBadge discoveryBadge = 7;
-  optional bool enableReviews = 8 [ default = true ];
-  optional Features features = 12;
-  optional string detailsStreamUrl = 13;
-  optional string userReviewUrl = 14;
-  optional string postAcquireDetailsStreamUrl = 17;
-}
-
 message DiscoveryBadge {
   optional string label = 1;
   optional Image image = 2;
@@ -1708,7 +1682,6 @@ message PrivacySetting {
 
 message Payload {
   optional ListResponse listResponse = 1;
-  optional DetailsResponse detailsResponse = 2;
   optional ReviewResponse reviewResponse = 3;
   optional BuyResponse buyResponse = 4;
   optional SearchResponse searchResponse = 5;
@@ -1717,7 +1690,6 @@ message Payload {
   optional PurchaseStatusResponse purchaseStatusResponse = 8;
   optional string logResponse = 10;
   optional string flagContentResponse = 13;
-  optional BulkDetailsResponse bulkDetailsResponse = 19;
   optional DeliveryResponse deliveryResponse = 21;
   optional AcceptTosResponse acceptTosResponse = 22;
   optional CheckPromoOfferResponse checkPromoOfferResponse = 24;
@@ -2166,4 +2138,999 @@ message ModifyLibraryRequest {
   optional string libraryId = 1;
   repeated string addPackageName = 2;
   repeated string removePackageName = 3;
+}
+
+message StringWrapper {
+  optional string data = 1;
+}
+
+message UrlWrapper {
+  optional string url = 1;
+  optional string id = 2;
+}
+
+// ---- Timestamp.proto ----
+
+message Timestamp {
+  optional uint64 seconds = 1;
+  optional uint32 nanos = 2;
+}
+
+message TimestampWrapper {
+  optional Timestamp timestamp = 1;
+}
+
+message TimestampEntry {
+  optional string entry = 1;
+  optional Timestamp timestamp = 2;
+}
+
+message TimestampEntryWrapper {
+  optional string android_id = 1;
+  optional TimestampEntry entry = 2;
+}
+
+message NestedTimestamp {
+  optional TimestampWrapper wrapper = 1;
+  optional Timestamp timestamp = 2;
+}
+
+message TimestampContainer {
+  optional TimestampEntryWrapper entry_wrapper = 3;
+  optional NestedTimestamp nested_timestamp = 6;
+}
+
+// ---- FieldMask.proto ----
+
+message FieldMask {
+  optional bytes shared_fields = 3;
+  optional bytes type_specific_fields = 4;
+}
+
+// ---- Annotations.proto ----
+
+message Label {
+  optional string title = 1;
+  optional Artwork image = 2;
+  optional string subtitle = 3;
+  optional string subtitle_html = 4;
+  optional string description = 8;
+}
+
+message Category {
+  optional string primary = 1;
+  optional string secondary = 2;
+}
+
+message Annotation {
+  optional Label content_rating = 29;
+  optional Category category = 53;
+}
+
+message V2TagMetadata {
+  message SearchMetadata {
+    optional string url = 1;
+    optional string query = 2;
+    optional int32 unknown3 = 3;
+    optional int32 unknown4 = 4;
+  }
+
+  message CategoryMetadata {
+    optional string url = 1;
+  }
+
+  optional CategoryMetadata category_metadata = 3;
+  optional SearchMetadata search_metadata = 4;
+}
+
+message Tag {
+  optional string name = 1;
+  optional V2TagMetadata metadata = 2;
+  optional string category_id = 3;
+  optional string genome_id = 4;
+}
+
+message TagWrapper {
+  repeated TagList type1 = 1;
+  repeated TagList type2 = 2;
+  repeated TagList type3 = 3;
+  repeated TagList type4 = 4;
+  repeated TagList type5 = 5;
+  repeated TagList type6 = 6;
+  repeated TagList type7 = 7;
+}
+
+message TagList {
+  repeated Tag tags = 1;
+}
+
+message Artwork {
+  message Dimensions {
+    optional int32 width = 3;
+    optional int32 height = 4;
+    optional float aspect_ratio = 18;
+  }
+
+  message Citation {
+    optional string title = 11;
+    optional string url = 12;
+  }
+
+  optional int32 artwork_type = 1;
+  optional Dimensions dimensions = 2;
+  optional string url = 5;
+  optional string alt_text_localized = 6;
+  optional string secure_url = 7;
+  optional int32 position_in_sequence = 8;
+  optional bool supports_fife_url_options = 9;
+  optional Citation citation = 10;
+  optional int32 duration_seconds = 14;
+  optional string fill_color_rgb = 15;
+  optional bool autogen = 16;
+  optional string background_color_rgb = 19;
+  optional int32 device_class = 21;
+  optional bool supports_fife_monogram_option = 22;
+  optional string image_url_alt = 28;
+}
+
+// ---- Item.proto ----
+
+message NonceWrapper {
+  message Nonce {
+    message NonceContainer {
+      optional string encoded = 1;
+    }
+
+    optional NonceContainer nonce_container = 1;
+  }
+
+  optional Nonce nonce = 2;
+}
+
+message ItemRequest {
+  message Item {
+    message ItemContainer {
+      message AppContainer {
+        // The installed copy of the package. With version_code and derived_apk_id set, Play
+        // fills ApkInfo.patch on each file it can patch against that copy.
+        message App {
+          optional int32 version_code = 1;
+          repeated string splits = 2;
+          optional int32 derived_apk_id = 3;
+          optional int64 frosting_id = 4;
+        }
+
+        optional App app = 1;
+        optional NonceWrapper nonce_wrapper = 8;
+      }
+
+      optional AppContainer app_container = 1;
+    }
+
+    optional ItemContainer item_container = 1;
+  }
+
+  message Info {
+    message Identifier {
+      optional string id = 1;
+    }
+
+    optional Identifier identifier = 1;
+  }
+
+  message ItemWrapper {
+    optional Info info = 1;
+    optional Item item = 2;
+  }
+
+  repeated ItemWrapper items = 2;
+}
+
+message ItemResponse {
+  message Image {
+    message Metadata {
+      message Dimensions {
+        optional int32 height = 1;
+        optional int32 width = 2;
+      }
+
+      message MetadataEntry {
+        message Color {
+          optional int32 R = 1;
+          optional int32 G = 2;
+          optional int32 B = 3;
+          optional int32 A = 4;
+        }
+
+        optional string url = 1;
+        optional Color primary_color = 2;
+      }
+
+      optional int32 unknown2 = 2;
+      optional Dimensions dimensions = 3;
+      optional MetadataEntry metadata = 6;
+    }
+
+    repeated Metadata metadata = 1;
+  }
+
+  message DeveloperInfo {
+    message Metadata {
+      optional string name = 1;
+      optional string support_email = 2;
+      optional string address = 3;
+      optional string phone = 4;
+    }
+
+    optional string email = 1;
+    optional string website = 2;
+    optional Metadata metadata = 5;
+  }
+
+  message SubItem {
+    optional string type = 1;
+    optional string name = 2;
+    optional string package_name = 3;
+    optional string action = 6;
+  }
+
+  message CertificateWrapper {
+    message CertificateSet {
+      optional string sha1 = 1;
+      optional string sha256 = 2;
+    }
+
+    repeated CertificateSet certificate_set = 1;
+  }
+
+  message ContentRating {
+    optional string title = 1;
+    optional string recommendation_and_description_html = 2;
+
+    optional Image.Metadata image = 3;
+    optional Image.Metadata image_alt = 4;
+    optional string recommendation = 5;
+    optional string description = 6;
+  }
+
+  message Price {
+    message OfferWrapper {
+      message Offer {
+        message OfferType {
+          optional int32 type = 1;
+        }
+
+        message Amount {
+          message Money {
+            optional int64 micros = 1;
+            optional string formatted_amount = 2;
+          }
+
+          optional Money money = 1;
+          optional int32 unknown3 = 3;
+        }
+
+        message BuyButton {
+          optional string label = 3;
+        }
+
+        message Note {
+          optional string text = 1;
+        }
+
+        optional OfferType offer_type = 1;
+        optional Amount amount = 2;
+        optional BuyButton buy_button = 3;
+        optional bool checkout_required = 4;
+        optional Note note = 11;
+      }
+
+      repeated Offer offer = 1;
+    }
+
+    optional OfferWrapper offer_wrapper = 1;
+  }
+
+  message Rating {
+    optional float star_rating = 1;
+    optional uint64 rating_count = 2;
+    optional uint64 rating_one_star = 3;
+    optional uint64 rating_two_star = 4;
+    optional uint64 rating_three_star = 5;
+    optional uint64 rating_four_star = 6;
+    optional uint64 rating_five_star = 7;
+    optional string rating_label = 8;
+    optional string rating_count_label_abbreviated = 10;
+    optional string rating_count_label = 11;
+  }
+
+  message Share {
+    message Target {
+      optional UrlWrapper play_store = 37;
+    }
+
+    optional Target target = 1;
+  }
+
+  message PrivacyPolicy {
+    message Target {
+      optional UrlWrapper policy = 36;
+    }
+
+    optional Target target = 1;
+  }
+
+  message FamilyBadge {
+    message Category {
+      optional UrlWrapper browse = 3;
+    }
+
+    message Link {
+      optional int32 age_bucket = 1;
+      optional Category category = 2;
+    }
+
+    optional string age_label = 1;
+    optional string age_label_long = 2;
+    optional string description = 3;
+    optional Image.Metadata image = 4;
+    optional int32 state = 5;
+    repeated Link links = 7;
+  }
+
+  // The details page's data-safety summary card: one row per headline (sharing, collection,
+  // encryption, deletion). The security-practices section is DataSafety.security.
+  message DataSafetySummary {
+    message Row {
+      message Html {
+        optional string html = 2;
+      }
+
+      optional string title = 2;
+      optional Html subtitle = 4;
+      optional Image.Metadata icon = 5;
+    }
+
+    repeated Row rows = 4;
+  }
+
+  message DataSafety {
+    message Html {
+      optional string html = 2;
+    }
+
+    message LearnMore {
+      optional UrlWrapper url = 36;
+    }
+
+    message Entry {
+      message Header {
+        message Summary {
+          optional string text = 2;
+        }
+
+        optional string name = 2;
+        optional Summary summary = 4;
+        optional Image.Metadata icon = 5;
+      }
+
+      message DataPoint {
+        optional string name = 1;
+
+        optional int32 optional = 2;
+
+        optional string purposes = 3;
+      }
+
+      optional Header header = 1;
+      repeated DataPoint data = 5;
+    }
+
+    message Section {
+      repeated Entry entries = 1;
+      optional string title = 2;
+      optional string subtitle = 3;
+      optional Image.Metadata icon = 6;
+      optional Html description = 7;
+    }
+
+    message Sections {
+      optional Section shared = 1;
+      optional Section collected = 2;
+    }
+
+    message Security {
+      message Practice {
+        optional string title = 2;
+        optional Html description = 4;
+        optional Image.Metadata icon = 5;
+      }
+
+      optional Image.Metadata icon = 1;
+      optional string title = 2;
+      repeated Practice practices = 3;
+    }
+
+    optional LearnMore learn_more = 3;
+    optional Sections sections = 5;
+    optional Security security = 10;
+  }
+
+  message FeaturedReviews {
+    message Review {
+      message Author {
+        optional Image.Metadata avatar = 7;
+        optional string name = 8;
+      }
+
+      message Reply {
+        optional string text = 1;
+        optional Timestamp timestamp = 2;
+      }
+
+      optional int32 star_rating = 1;
+      optional string comment = 3;
+      optional Timestamp timestamp = 4;
+
+      optional string review_url = 5;
+      optional Author author = 7;
+      optional Reply reply = 11;
+    }
+
+    repeated Review reviews = 1;
+  }
+
+  message ReviewTips {
+    message Tip {
+      message Id {
+        optional string id = 1;
+      }
+
+      optional Id id = 1;
+      optional string text = 2;
+      optional int32 polarity = 3;
+      optional string review_count_label = 4;
+    }
+
+    repeated Tip tips = 1;
+  }
+
+  message AppFeatures {
+    message Feature {
+      optional string title = 1;
+      optional string description = 2;
+    }
+
+    message Group {
+      optional string query = 1;
+      repeated Feature features = 2;
+    }
+
+    repeated Group groups = 1;
+  }
+
+  message OtherFormFactors {
+    message Surface {
+      message Browse {
+        optional UrlWrapper url = 3;
+      }
+
+      message Target {
+        optional Browse browse = 1;
+        optional string name = 2;
+        optional Image icon = 3;
+      }
+
+      optional int32 type = 1;
+      optional Target target = 4;
+    }
+
+    repeated Surface surfaces = 1;
+  }
+
+  message Category {
+    optional string name = 1;
+    optional V2TagMetadata link = 2;
+    optional string id = 3;
+  }
+
+  message SignedIn {
+    optional uint32 value = 1;
+  }
+
+  message CommunityVideo {
+    message Media {
+      message Video {
+        optional string url = 1;
+        optional string id = 2;
+        optional bytes playback = 6;
+      }
+
+      optional Video video = 1;
+      optional Image.Metadata thumbnail = 2;
+    }
+
+    optional Media media = 1;
+    optional string title = 2;
+    optional string channel = 3;
+    optional uint64 views = 4;
+  }
+
+  message RegionalMetadata {
+    optional StringWrapper app_name = 1;
+    optional Image icon = 2;
+    optional Rating rating = 7;
+    optional StringWrapper description = 8;
+    optional Share share = 9;
+    optional Price price = 10;
+    optional UrlWrapper review_questions_url = 14;
+    optional FamilyBadge family_badge = 33;
+    optional FeaturedReviews featured_reviews = 38;
+    optional ReviewTips review_tips = 41;
+    optional UrlWrapper review_url = 15;
+    optional UrlWrapper popup_url = 17;
+    optional UrlWrapper details_stream_url = 18;
+    optional UrlWrapper post_acquire_detail_stream_url = 19;
+    optional ContentRating content_rating = 21;
+    optional StringWrapper tax_declaration = 25;
+    optional SignedIn signed_in = 26;
+    optional RegionalAvailability regional_availability = 28;
+    optional Image banner_image = 29;
+    optional Category category = 30;
+    optional Availability availability = 11;
+
+    message TeacherApprovalInfo {
+      message Group {
+        optional string title = 1;
+        repeated string values = 2;
+      }
+
+      message ArtworkUrl {
+        optional string url = 1;
+      }
+
+      message ApprovalArtwork {
+        optional ArtworkUrl image = 6;
+      }
+
+      message Note {
+        optional string heading = 1;
+        optional string body = 2;
+      }
+
+      message Notes {
+        optional string title = 1;
+        repeated Note notes = 2;
+      }
+
+      optional Group group1 = 1;
+      optional Group group2 = 2;
+      optional Group group3 = 3;
+      optional Group group4 = 4;
+      optional Group group5 = 5;
+      optional Group group6 = 6;
+      optional string title = 7;
+      optional string subtitle = 8;
+      optional ApprovalArtwork artwork = 9;
+      optional Notes notes = 10;
+    }
+
+    message FamilyLibrary {
+      optional string html = 1;
+    }
+
+    message Availability {
+      optional uint32 restriction = 1;
+    }
+
+    message RegionalAvailability {
+      optional uint32 first = 1;
+      optional uint32 second = 2;
+    }
+
+    optional TeacherApprovalInfo teacher_approval = 34;
+    optional FamilyLibrary family_library = 32;
+  }
+
+  message GenericMetadata {
+    /*
+     * The trailer. A message, not text: the account-only streams send it, and reading it as a
+     * string fails the whole parse on its non-UTF-8 bytes.
+     */
+    message Trailer {
+      message Video {
+        message Source {
+          optional string watch_url = 1;
+          optional string video_id = 2;
+        }
+
+        optional Source source = 1;
+        optional Image.Metadata thumbnail = 2;
+      }
+
+      /* An mp4 of the trailer, served from Play's own host rather than YouTube. */
+      message Clip {
+        message Source {
+          optional string url = 1;
+        }
+
+        optional Source source = 1;
+        optional Image.Metadata thumbnail = 2;
+      }
+
+      optional Video video = 1;
+      optional Clip clip = 2;
+    }
+
+    message TestingProgram {
+      message Subscription {
+        optional uint32 subscribed = 1;
+        optional uint32 subscribed_and_installed = 2;
+      }
+
+      optional Subscription subscription = 2;
+      optional Image.Metadata image = 4;
+      optional string display_name = 6;
+    }
+
+    message Dependency {
+      message Module {
+        optional string name = 1;
+        optional int64 version_code = 2;
+        optional int32 type = 3;
+      }
+
+      optional string package_name = 1;
+      optional int64 min_version_code = 2;
+      optional int32 type = 3;
+      optional bool is_optional = 4;
+      repeated Module module = 5;
+    }
+
+    message LibraryDependency {
+      message Details {
+        message Sdk {
+          optional int64 size = 1;
+          optional int32 version_major = 2;
+          optional int32 unconfirmed_3 = 3;
+        }
+
+        optional Sdk sdk = 1;
+      }
+
+      optional string package_name = 1;
+      optional int32 version_code = 2;
+      optional int32 type = 3;
+      optional int64 size = 4;
+      optional Details details = 5;
+    }
+
+    message ModuleInstall {
+      optional bool should_stage = 1;
+      optional bool enable_rollback = 2;
+      optional bool is_apex = 3;
+    }
+
+    message Unconfirmed13 {
+      optional bool flag_1 = 1;
+      optional bool flag_2 = 2;
+      optional float value_5 = 5;
+      optional int32 value_6 = 6;
+    }
+
+    message Archive {
+      optional int32 derived_apk_id = 1;
+    }
+
+    message AntiTamper {
+      optional bool transfer_key = 1;
+    }
+
+    message Dependencies {
+      optional int32 install_location = 1;
+      repeated Dependency dependency = 3;
+      optional int32 target_sdk = 4;
+      optional int32 target_sandbox_version = 5;
+      optional int32 android_category = 6;
+      optional int64 frosting_id = 7;
+      repeated string installer_permissions = 8;
+      repeated LibraryDependency library_dependency = 10;
+      optional ModuleInstall module_install = 11;
+      optional Unconfirmed13 unconfirmed_13 = 13;
+      optional string delivery_token = 14;
+      optional Archive archive = 16;
+      optional bool licensing_flag = 20;
+      optional AntiTamper anti_tamper = 21;
+    }
+
+    message Device {
+      optional string required_os = 1;
+      optional string name = 2;
+    }
+
+    message Compatibility {
+      repeated Device device = 1;
+    }
+
+    message EditorsChoice {
+      repeated string bulletins = 1;
+      optional string award = 2;
+      optional string title = 3;
+      optional string subtitle = 4;
+    }
+
+    message UpdateInfo {
+      optional string changelog = 1;
+      optional string last_updated = 2;
+    }
+
+    message LaunchInfo {
+      optional string launch_date = 1;
+      optional Timestamp timestamp = 2;
+    }
+
+    message Downloads {
+      optional string label_long = 1;
+      optional int64 count_rounded = 2;
+      optional int64 count_exact = 3;
+      optional string label_abbreviated = 5;
+      optional string label_short = 6;
+    }
+
+    message InAppPurchases {
+      optional string price_range = 2;
+    }
+
+    message AppLaunch {
+      optional string name = 1;
+      optional string intent_action = 2;
+      optional string intent_activity = 3;
+    }
+
+    message TopChartInfo {
+      optional string title = 1;
+      optional V2TagMetadata link = 2;
+    }
+
+    message PermissionWrapper {
+      repeated StringWrapper permissions = 1;
+    }
+
+    message VersionInfo {
+      optional int64 version_code = 1;
+      optional string version_string = 2;
+      optional int32 offer_type = 3;
+    }
+
+    message DeletionLinks {
+      optional string account_deletion_url = 1;
+      optional string data_deletion_url = 2;
+    }
+
+    message DeletionUrls {
+      optional DeletionLinks links = 3;
+    }
+
+    message DataDeletion {
+      optional DeletionUrls urls = 3;
+    }
+
+    message DataDeletionWrapper {
+      optional DataDeletion deletion = 1;
+    }
+
+    message CertificateData {
+      optional bytes encoded = 1;
+      optional bytes public_key = 2;
+    }
+
+    message Signer {
+      optional CertificateData certificate = 1;
+      optional int32 scheme = 3;
+    }
+
+    message Signers {
+      repeated Signer signer = 1;
+    }
+
+    message SigningInfo {
+      optional Signers signers = 1;
+    }
+
+    message ContainsAds {}
+
+    message PlayGames {
+      optional uint32 enabled = 1;
+      optional uint32 third = 3;
+    }
+
+    message CommunityVideos {
+      repeated CommunityVideo videos = 1;
+    }
+
+    optional StringWrapper package_name = 1;
+    optional VersionInfo version_info = 2;
+
+    optional StringWrapper promotional_description = 11;
+    optional DataSafetySummary data_safety_summary = 58;
+    optional DataSafety data_safety = 59;
+    optional AppFeatures features = 79;
+    optional OtherFormFactors other_form_factors = 90;
+    optional PrivacyPolicy privacy_policy = 24;
+    optional Downloads downloads = 8;
+    optional UpdateInfo update_info = 9;
+    optional Image images = 10;
+    optional Trailer trailer = 13;
+    optional Tag developer_tag = 14;
+    optional DeveloperInfo developer_info = 15;
+    optional UrlWrapper live_ops_stream = 16;
+    optional SubItem comparable_item = 20;
+    optional EditorsChoice editors_choice = 23;
+    optional PermissionWrapper permission_wrapper = 26;
+    optional ApkMetadataWrapper apk_metadata_wrapper = 27;
+    optional ContainsAds contains_ads = 29;
+    optional Tag category = 30;
+    optional InAppPurchases in_app_purchases = 31;
+    optional CertificateWrapper certificate_wrapper = 32;
+    optional LaunchInfo launch_info = 42;
+    optional TopChartInfo top_chart = 43;
+    optional TagWrapper tag = 44;
+    optional StringWrapper developer_name = 45;
+    optional ApkMetadataWrapper apk_metadata_wrapper_alt = 47;
+    optional Image header_image_alt = 68;
+    optional AppLaunch app_launch = 83;
+    optional TestingProgram testing_program = 3;
+    optional Dependencies dependencies = 28;
+    optional Compatibility compatibility = 63;
+    optional DataDeletionWrapper data_deletion = 72;
+    optional SigningInfo signing_info = 82;
+    optional StringWrapper tagline = 36;
+    optional StringWrapper summary = 86;
+    optional PlayGames play_games = 40;
+    optional SignedIn signed_in = 55;
+    optional CommunityVideos community_videos = 60;
+    optional SignedIn signed_in_flags = 100;
+  }
+
+  // Play's own client turns every ApkInfo here into one entry of /details' AppDetails.file
+  // (FileMetadata) and reads the rest as the /details fields named below.
+  message ApkMetadataWrapper {
+    message PatchInfo {
+      optional int32 base_version_code = 1;
+      optional int64 size = 2;
+    }
+
+    message ApkInfo {
+      optional int64 version_code = 1;
+      optional int64 size = 2;
+      optional int64 size_compressed = 3;
+      optional PatchInfo patch = 4;
+    }
+
+    message SplitHotfix {
+      optional int32 sdk_split_hotfix_version = 1;
+    }
+
+    message SplitApk {
+      optional string split_name = 1;
+      optional ApkInfo info = 2;
+      optional ApkInfo dex_metadata = 3;
+      optional SplitHotfix hotfix = 4;
+    }
+
+    message AssetPack {
+      optional string name = 1;
+      optional ApkInfo info = 2;
+      optional int64 version = 3;
+    }
+
+    message ApkMetadata {
+      optional ApkInfo base_apk = 1;
+      repeated SplitApk split_apks = 2;
+      optional ApkInfo dex_metadata = 3;
+      optional int32 derived_apk_id = 4;
+      optional string internal_sharing_id = 5;
+      repeated AssetPack asset_packs = 6;
+      optional int64 package_size = 7;
+    }
+
+    message BadgeLogs {
+      optional bytes server_logs_cookie = 1;
+    }
+
+    optional ApkMetadata metadata = 1;
+    optional ApkInfo main_obb = 2;
+    optional ApkInfo patch_obb = 3;
+    optional int64 total_size = 4;
+    optional BadgeLogs badge_logs = 5;
+  }
+
+  message Item {
+    message MetadataWrapper {
+      optional StringWrapper package_name = 1;
+      optional RegionalMetadata regional_metadata = 2;
+      optional GenericMetadata generic_metadata = 3;
+    }
+
+    optional MetadataWrapper metadata = 2;
+  }
+
+  repeated Item item = 11;
+}
+
+// ---- RequestHeader.proto: the X-PS-RH header ----
+
+message RequestHeader {
+  optional StringWrapper encodedTimestamps = 1;
+  optional EncodedTripleWrapper triple = 10;
+  optional LocalityWrapper locality = 11;
+  optional IntWrapper unknown = 12;
+  optional string empty = 14;
+  optional RequestLanguagePackage languages = 15;
+  optional DeviceMeta deviceMeta = 20;
+  optional UserAgent userAgent = 21;
+  optional Uuid uuid = 27;
+}
+
+message RequestLanguagePackage {
+  repeated string language = 1;
+}
+
+message EncodedTripleWrapper {
+  optional EncodedTriple triple = 1;
+}
+
+message EncodedTriple {
+  optional string encoded1 = 1;
+  optional string encoded2 = 2;
+  optional string empty = 3;
+}
+
+message LocalityWrapper {
+  optional string encodedLocalityProto = 1;
+}
+
+message IntWrapper {
+  optional uint32 integer = 1;
+}
+
+message DeviceMeta {
+  optional AndroidVersionMeta android = 1;
+  optional UnknownByte12 unknown1 = 2;
+  optional uint32 unknown2 = 3;
+}
+
+message AndroidVersionMeta {
+  optional uint32 androidSdk = 1;
+  optional string buildNumber = 2;
+  optional string androidVersion = 3;
+  optional uint64 unknown = 4;
+}
+
+message UnknownByte12 {
+  optional bytes bytes = 12;
+}
+
+message UserAgent {
+  optional string deviceName = 1;
+  optional string deviceHardware = 2;
+  optional string deviceModelName = 3;
+  optional string finskyVersion = 4;
+  optional string deviceProductName = 5;
+  optional uint64 androidId = 6;
+  optional string buildFingerprint = 7;
+}
+
+message Uuid {
+  optional string uuid = 1;
+  optional uint32 unknown = 2;
+}
+
+message Locality {
+  optional uint32 unknown1 = 2;
+  optional uint32 unknown2 = 3;
+  optional string countryCode = 4;
+  optional TimestampEntry region = 8;
+  optional TimestampEntry country = 9;
+  optional uint32 unknown3 = 11;
 }
