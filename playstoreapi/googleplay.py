@@ -323,15 +323,20 @@ class GooglePlayAPI(object):
                     if authSubToken and gsfId_str:
                         if not quiet:
                             print("\nLogin with token from config file\n")
-                        self.login(
-                            gsfId=int(gsfId_str),
-                            authSubToken=authSubToken,
-                            check=check,
-                            deviceCheckinConsistencyToken=deviceCheckinConsistencyToken,
-                            deviceConfigToken=deviceConfigToken,
-                            dfeCookie=dfeCookie,
-                        )
-                        return
+                        try:
+                            self.login(
+                                gsfId=int(gsfId_str),
+                                authSubToken=authSubToken,
+                                check=check,
+                                deviceCheckinConsistencyToken=deviceCheckinConsistencyToken,
+                                deviceConfigToken=deviceConfigToken,
+                                dfeCookie=dfeCookie,
+                            )
+                            return
+                        except Exception:
+                            # a dead saved token falls through to a fresh login
+                            if not quiet:
+                                print("Saved login failed, logging in fresh\n")
                 except (IOError, ValueError):
                     pass
         gsfId = os.environ.get("PLAYSTORE_GSFID")
